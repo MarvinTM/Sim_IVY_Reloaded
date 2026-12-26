@@ -106,6 +106,7 @@ interface Machine {
   readonly memory: MemoryImage
   readonly latches: Latches         // ST1 through ST4
   readonly control: ControlState
+  readonly held: ReadonlyMap<string, Word> // signal edits for the next tick
   readonly nextId: number
 }
 interface Observation {
@@ -129,6 +130,7 @@ declare function intervene(before: Machine, edit: Edit): EditResult
 - A token identifies an instruction **instance**. Repeated visits to the same address get new IDs. Hold preserves the token ID. A lost speculative fetch never creates a retired instruction. A fetched NOP is a valid token. An empty slot is null.
 - `Latches` represents values carried into the next cycle. `Observation.stages` describes the work and occupancy just presented to the user. WB is a sample, not a fifth interstage latch. In single-cycle mode all five samples can reference the same ID.
 - `ControlState` includes multicycle phase, held inputs, pending branch owner and target, fetch inhibition, overwrite recovery and any condition bits sampled for an unresolved instruction. No module-level mutable CPU variables.
+- `Edit` targets a register, status, memory bytes, a latch field or a signal, using the identifiers in the [datapath catalogue](datapath-catalog.json). Stage functions publish every signal through one function that applies `held` first, so a held value reaches all its consumers. `tick` returns a machine with `held` empty.
 - `Write` is a discriminated record for a register or a memory range with position, width, before and after values, issuing token and stage. Record same-value writes. `EventRecord` covers dependency, hold, bubble, flush, redirect, self-overwrite and intervention. Store facts such as token IDs, addresses, resource and cause. Format readable messages in the UI.
 - `Fault` includes cycle attempted, stage, responsible instruction address, failing address or raw word, and reason. Faults return no partial next state. No alerts, exceptions or browser callbacks inside valid machine transitions.
 - Treat typed arrays as immutable once published. Readonly TypeScript properties alone do not prevent mutations to their contents. Allocate a new 32-entry register array at commit if it changes. Keep page buffers behind memory accessors.
@@ -241,7 +243,7 @@ Write one differential test around the [factorial branch](ivy-1-reference.md#fac
 Represent a boundary as `{machine, observation, intervention?, stopArmed}`. Maintain a reset baseline independently. A bounded deque stores retained boundaries and a cursor. Append only at the newest boundary. Back and seek select an existing boundary in constant time. Forward after rewind uses the existing next state until the cursor reaches the newest entry. No inverse arithmetic.
 
 - Aim for 512 previous cycles. Keep 50 previous cycles for ordinary examples even on small displays. If needed, evict the oldest entries based on retained changed pages as well as count. Never evict the current state or reset baseline. Report the first available cycle.
-- A confirmed edit at cycle n creates a replacement boundary n, preserving earlier entries and removing later ones. Keep a separate intervention write record. Do not renumber cycle n or rerun that tick. PC changes flush tokens, reset phase and pending control, and start a fresh fetch at the new PC. Other changes preserve latched operands. At zero also replace the reset baseline.
+- A confirmed edit at cycle n creates a replacement boundary n, preserving earlier entries and removing later ones. Keep a separate intervention write record. Do not renumber cycle n or rerun that tick. PC changes flush tokens, reset phase and pending control, and start a fresh fetch at the new PC. Other changes preserve latched operands unless the edit targets a latch. Signal edits are stored in `held` and consumed by the next tick. At zero also replace the reset baseline.
 - Choose one playback controller outside React rendering. Schedule the next timeout after a completed tick. Each pause, reset, seek, load and mode change increments a generation counter and cancels outstanding timers. Ignore callbacks with an old generation. When a tab is hidden, pause. Never run catch-up cycles on return.
 - When the armed terminal address of a built-in example **retires** as `JUMP #-1`, pause automatic execution and disarm that stop. Do not special-case the instruction inside the CPU. Arm again on Reset. User files have no terminal stop. The three-instruction demonstration may pause at the last MOVEI retirement.
 - Source changes are separate from CPU state. Lint against the current draft. Reject late diagnostics from earlier revisions. A failed assembly replaces only diagnostics. A successful assembly installs a new baseline, source map and trace atomically.
@@ -253,7 +255,7 @@ Use one Zustand store with commands for load, assemble, step, back, seek, play, 
 ### Datapath rendering
 
 1. Author a stable SVG viewBox with five left-to-right columns, four stage latches and orthogonal routes. Keep reusable shapes for registers, memory blocks, ALU, multiplexers, split points and arrowheads. Draw the writeback path below the data path and control wires above. Preserve meaningful placements from report chapter 6.
-2. Define a typed table linking shape ID to stage, signal ID, original label, width, help text and ports. Distinguish a physically present value, selected route and effective write enable. A value of zero can be active. A nonzero value can be irrelevant.
+2. Define a typed table linking shape ID to stage, signal ID, original label, width, help text and ports. Start from the [datapath catalogue](datapath-catalog.json), which holds all 48 registers and 116 signals of the original with their widths, stages and coordinates. Distinguish a physically present value, selected route and effective write enable. A value of zero can be active. A nonzero value can be irrelevant.
 3. Derive all labels and highlights from the same observation. Never recompute sampled operands from current GPR values. Expose useful reads versus incidental bus values. Keep inactive paths dim. Represent holds and flushes with text and shapes as well as color.
 4. Use a single transform for pan and zoom. At fit show the overview. At 1.5× reveal port names and values. At 2× and above reveal the per-stage controls and latch fields. Preserve the point beneath the zoom cursor. Clamp to usable bounds. Fit resets the transform. Provide keyboard equivalents and a way to leave expanded view.
 5. Animate selected routes only while running. Cancel transitions on seek and mode changes. The engine never waits for a CSS transition. Observe reduced motion. Provide focusable, named controls and an accessible list for each signal.
@@ -279,7 +281,7 @@ Use IndexedDB database `sim-ivy-reloaded`, version 1, object store `workspace`, 
 | Identity | Schema version, engine compatibility version, revision and last saved time |
 | Program | Display name, optional built-in ID, current draft, last assembled text, newline preference, seed and optional example stop address |
 | Reset | Initial registers, PC, seed overrides and allocated baseline pages |
-| Current | Cycle, mode, GPRs, flags, auxiliary registers, pages, all four latches, token counter, control state, last observation and stop state |
+| Current | Cycle, mode, GPRs, flags, auxiliary registers, pages, all four latches, held signals, token counter, control state, last observation and stop state |
 | Preferences | Radix, source/listing choice, inspector tab, selected component, speed and control visibility |
 
 Debounce draft saves and flush on successful assembly, pause, completed intervention and reset. Serialize saves through one queue. In a read-write transaction compare the stored revision with the last acknowledged revision and stop on conflicts. Set the saved indicator only on transaction completion. A page may close before a final write completes. Retain the last committed boundary.
@@ -297,7 +299,7 @@ Bundle static resources locally through Vite. Choose a relative base for subdire
 - **Cycle parity.** Extract the embedded JSON as described in the [reference](ivy-1-reference.md#reusing-the-evidence). For all 24 runs initialize from source and declared seeds. Compare cycle zero and each subsequent frame up to the recorded endpoint. Check PC, registers, flags, stage address and identity, memory window, selected latch values and normalized event causes. Compare raw inactive buses separately from functional changes. Report the first divergent cycle, field, previous boundary, expected and actual values. The only allowed differences are the [corrected defects](ivy-1-reference.md#8-corrected-defects), which affect two unchecked recordings. Express them as named exceptions tied to a cycle and field. Never use fixture values as inputs after initialization.
 - **Reversibility.** Run each example, rewind across a store, hold and branch, then replay. Compare every visible and pending field. Verify that tick leaves old page and register buffers unchanged. Test eviction, edited history truncation and the independent reset baseline.
 - **Session.** Fake timers for pause races, changing speed, hidden tabs and stale callbacks. Test last-good assembly retention, draft recovery, save conflicts, failed writes, schema rejection and restoring a mid-stall state.
-- **Browser.** Automate [A01–A10](functional-specification.md#7-acceptance-walkthroughs) against the production build. Exercise a laptop viewport, a narrow viewport and keyboard navigation. Confirm zero external asset requests and no writes to original files.
+- **Browser.** Automate [A01–A13](functional-specification.md#7-acceptance-walkthroughs) against the production build. Exercise a laptop viewport, a narrow viewport and keyboard navigation. Confirm zero external asset requests and no writes to original files.
 
 ### Small implementation milestones
 

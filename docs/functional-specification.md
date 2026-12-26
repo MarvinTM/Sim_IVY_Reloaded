@@ -19,7 +19,7 @@ Keep the original architecture, all four execution modes, the Spanish comments, 
 | One IVY-1 machine and one active program | Additional ISAs, new CPU designs, forwarding and caches with simulated timing |
 | Original instruction set, assembler and four execution modes | Macro language, linker, compiler or source-level debugger |
 | Original programs and a small dependency demonstration | Lesson authoring, assignments or student tracking |
-| Processor, source, registers, memory, selected internal signals and history | An editable circuit designer or exhaustive editing of every wire |
+| Processor, source, registers, memory, selected internal signals and history | An editable circuit designer |
 | Local file import, source download and one resumable workspace | Accounts, collaboration, cloud services, native packages and Java object import |
 
 A Java installation must never be needed to use the web app. The original JAR remains useful for development tests. Old `.ivy` and `.mem` serialized files are outside the first release. Preserve the originals as supplied.
@@ -139,9 +139,9 @@ Keep a permanent five-stage strip. Each header shows its abbreviation, full name
 
 **Memory.** Show byte addresses in hex, four bytes per row in increasing address order and optional word disassembly. Jump directly to an address, PC, SP, last write or example data. Align the row down while highlighting the exact byte requested. Simultaneous PC, SP and write markers need distinct symbols. Scrolling across large empty areas must be possible without allocating every address. Zero-filled locations remain readable.
 
-**Editing.** While paused, allow changes to GPRs, RHI/RLO, aligned PC and SP, flags and memory bytes. Offer a field with its radix and legal range. Enter commits, Escape cancels. Reject invalid width or address without partial changes. At cycle 0 these edits change the reset baseline until a new assembly or program load. At later cycles, mark an intervention at the current boundary and discard any later history after confirmation. A PC edit clears in-flight instructions and pending redirects. Other edits affect future reads only. Previously latched operands and instructions remain visible. Explicitly identify a pending write that could replace the edited value.
+**Editing.** While paused, allow changes to GPRs, RHI/RLO, aligned PC and SP, flags, memory bytes, every pipeline register field and every signal. Offer a field with its radix and legal range. Enter commits, Escape cancels. Reject invalid width or address without partial changes. At cycle 0 these edits change the reset baseline until a new assembly or program load. At later cycles, mark an intervention at the current boundary and discard any later history after confirmation. A PC edit clears in-flight instructions and pending redirects. Other edits affect future reads only. Previously latched operands and instructions remain visible, and can be edited themselves. Explicitly identify a pending write that could replace the edited value.
 
-**Internal.** Group pipeline latches and signals by stage. Filter by active values or inspect the full list. Raw control lines are read-only in this release. Their state remains available when rewinding.
+**Internal.** Group pipeline latches and signals by stage. Filter by active values or inspect the full list. Both can be edited, as in the original. A pipeline register edit replaces the latched value that the next stage will read. A signal edit is held for the next cycle only: it replaces the value the circuit would have computed, then releases. Mark held signals in the diagram and list, and allow releasing them before stepping. The original recomputed most signals before using them, so many of its signal edits had no effect.
 
 ### F09 · History and keyboard access
 
@@ -178,5 +178,8 @@ Never require persistence to execute. If saving fails, show **Session only** and
 | A08 | Rewind, edit R3, cancel discard, then confirm the same edit | Cancel preserves the future. Confirm preserves the past and recomputes only subsequent cycles. |
 | A09 | Reload during a stall after a successful save | Paused at the same cycle. The next transition matches uninterrupted execution. |
 | A10 | Deny storage, use keyboard only and reduce motion | Load, run, stop, inspect and download remain available. No timed animation is necessary. |
+
+| A11 | In factorial at cycle 21, change `ST3ALUResul` from 3 to 9 and run to its writeback | R3 becomes 9. Back restores the edit boundary, and earlier cycles are unchanged. |
+| A12 | Hold a control signal, step twice | The first step uses the held value. The second uses the computed one. |
 
 The first release is complete when these checks pass with a real engine, the encoding catalog round-trips and the remaining compatibility decisions in the reference have test coverage. The mockup alone does not satisfy those criteria.
