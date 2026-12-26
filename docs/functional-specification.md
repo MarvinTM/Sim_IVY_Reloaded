@@ -2,7 +2,7 @@
 
 [Project index](README.md) · [Interactive design](mockup.html) · [Technical specification](technical-specification.md) · [IVY-1 reference](ivy-1-reference.md)
 
-**Status** — Proposed first release. The functional requirements below describe the working application. The current mockup demonstrates selected interactions using saved traces.
+**Status** — Implemented. The walkthroughs in section 7 run as browser tests. The mockup is the earlier design study and plays saved traces.
 
 [Purpose and boundaries](#1-purpose-and-boundaries) · [First use and continuity](#2-first-use-and-continuity) · [Workspace](#3-workspace) · [Program and assembler](#4-program-and-assembler) · [Looking inside IVY-1](#5-looking-inside-ivy-1) · [Local workspace](#6-local-workspace) · [Acceptance walkthroughs](#7-acceptance-walkthroughs)
 
@@ -132,7 +132,7 @@ Keep a permanent five-stage strip. Each header shows its abbreviation, full name
 | WB · Writeback | Selected result, destination, PC redirection, SP and committed flags | What became visible to the next instruction? |
 
 - Select a stage from the strip, source, schematic or history. Keep its highlight consistent across regions. Selecting a specific instruction instance from history must distinguish different iterations of a loop.
-- At overview scale show the same topology as the mockup. Zoom, pan, fit or expand without changing simulation state. Zooming further reveals labels, values, active bus segments and control choices. **Control signals** independently toggles dashed paths. Escape restores the workspace.
+- Offer two drawings. **Overview** shows the topology of the mockup. **Detail** shows the original diagram with its 48 registers, their values and all 116 signals. Zoom, pan, fit or expand either without changing simulation state. **Control signals** independently toggles dashed paths. Escape restores the workspace.
 - Select a component or line to see its original name, width, value, driver, consumers and whether the value was used this cycle. An inactive but nonzero bus must not appear to have written data. Provide equivalent access through **Internal**.
 - The selected stage’s short explanation should use values sampled by that instruction. At cycle 21 in factorial, show `4 − 1 → 3`. R3 is still 4 until its later writeback. A stall or flush takes priority over ordinary commentary. Identify the blocked consumer, producer and resource when known. Retain all events in the cycle detail.
 - Animate only active routes during playback. Motion is illustrative. Pausing, stepping or reduced-motion settings expose the final state immediately. Never require interpreting motion to infer a value.
