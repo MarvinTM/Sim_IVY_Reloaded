@@ -233,5 +233,11 @@ These are bugs in 1.2, measured against the JAR. The new simulator implements th
 | D8 · Unassigned opcodes | Some run as if they were stores. Opcode 48 acts as a halfword store | Invalid instruction fault |
 | D9 · Blank lines | The loader silently ignores everything after the first blank line | Blank lines are skipped |
 | D10 · Short mnemonics | The loader rejects lines under four characters, including `NOP` and `RET` | Accepted |
+| D11 · Stray byte | Every new machine starts with a 5 at byte address 99 | Memory starts at zero |
+| D12 · Discarded side effects | An instruction in EX discarded because its code was overwritten still performs its store or RHI/RLO write | A discarded instruction has no effect |
 
 **Effect on the recordings.** Only two of the 24 change, both unchecked. `max_comun_divisor` executes `SUB.hw` with a zero operand at cycle 5, which changes C (D1). `dir_ip` runs past its final jump into the data word `C0A80129`, opcode 48, so it now stops with a fault (D8). Compare that recording only up to the fault. The other 22 must match exactly.
+
+**Faults are precise.** An invalid instruction or misaligned access is recorded where it happens and raised when that instruction reaches WB, after all older ones have finished. An instruction discarded by a branch never raises a fault.
+
+**Display difference.** While ID waits on a dependency, 1.2 shows control outputs left over from another instruction. The new engine shows those of the instruction that is waiting. Nothing is latched in either case.
