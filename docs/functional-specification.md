@@ -10,7 +10,7 @@
 
 Open the browser, recognize the machine from the original project, load one of the old programs and watch data move through IVY-1 again. A successful session might last five minutes. It should take one action to start execution and one action to undo a clock cycle.
 
-Keep the original architecture, all four execution modes, the Spanish comments, the relationship between the schematic and the code, and the freedom to experiment with registers and memory. Use English for the new controls. Retain the original spelling of identifiers such as `RHI`, `ST2Op1` and `MOVE.hw`. Include the original title, author, dates and version under **About**.
+Keep the original architecture, all four execution modes, the Spanish comments, the relationship between the schematic and the code, and the freedom to experiment with registers and memory. Offer the whole interface in Spanish and English. Retain the original spelling of identifiers such as `RHI`, `ST2Op1` and `MOVE.hw`. Include the original title, author, dates and version under **About**.
 
 ### Release boundary
 
@@ -49,6 +49,10 @@ Offer the five original files in an **Examples** menu. Keep the three-instructio
 The IP and vector inputs are proposed fixture data. The original files describe their layout and do not include the input bytes. Display them in the inspector and allow changes. Exact seeds are in the [reference](ivy-1-reference.md#6-reference-runs).
 
 A local file whose name matches an example is still a user file. Apply example seeds only when chosen from the menu. If the current source has unsaved user edits, offer **Download and continue**, **Discard edits** or **Cancel** before replacing it. Cancel leaves the machine paused and unchanged. Preserve Spanish accents, comments and line breaks through import and download. Show when a legacy encoding was detected.
+
+### F11 · Language
+
+Support Spanish and English from the first release, covering controls, events, diagnostics, register and signal help, and accessible names. On first launch follow the browser language, using English when it is neither. A switch in the header changes language immediately without touching the machine, and the choice is remembered. Mnemonics, register names, signal names and program comments are never translated. The Spanish register descriptions are the original texts.
 
 ## 3. Workspace
 
@@ -181,5 +185,6 @@ Never require persistence to execute. If saving fails, show **Session only** and
 
 | A11 | In factorial at cycle 21, change `ST3ALUResul` from 3 to 9 and run to its writeback | R3 becomes 9. Back restores the edit boundary, and earlier cycles are unchanged. |
 | A12 | Hold a control signal, step twice | The first step uses the held value. The second uses the computed one. |
+| A13 | Switch language in the middle of a stall | All interface text changes, including the stall reason. Cycle, history and draft are unchanged. |
 
 The first release is complete when these checks pass with a real engine, the encoding catalog round-trips and the remaining compatibility decisions in the reference have test coverage. The mockup alone does not satisfy those criteria.

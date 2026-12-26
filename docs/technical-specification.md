@@ -43,6 +43,9 @@ src/
     store.ts                      Zustand subscriptions and selectors
     storage.ts                    versioned IndexedDB records
     examples.ts                   decoded source and input seeds
+  i18n/
+    es.ts, en.ts                  typed message catalogues with identical keys
+    index.ts                      language selection and formatting
   ui/
     Workspace.tsx                 responsive shell and shortcuts
     Transport.tsx
@@ -131,7 +134,7 @@ declare function intervene(before: Machine, edit: Edit): EditResult
 - `Latches` represents values carried into the next cycle. `Observation.stages` describes the work and occupancy just presented to the user. WB is a sample, not a fifth interstage latch. In single-cycle mode all five samples can reference the same ID.
 - `ControlState` includes multicycle phase, held inputs, pending branch owner and target, fetch inhibition, overwrite recovery and any condition bits sampled for an unresolved instruction. No module-level mutable CPU variables.
 - `Edit` targets a register, status, memory bytes, a latch field or a signal, using the identifiers in the [datapath catalogue](datapath-catalog.json). Stage functions publish every signal through one function that applies `held` first, so a held value reaches all its consumers. `tick` returns a machine with `held` empty.
-- `Write` is a discriminated record for a register or a memory range with position, width, before and after values, issuing token and stage. Record same-value writes. `EventRecord` covers dependency, hold, bubble, flush, redirect, self-overwrite and intervention. Store facts such as token IDs, addresses, resource and cause. Format readable messages in the UI.
+- `Write` is a discriminated record for a register or a memory range with position, width, before and after values, issuing token and stage. Record same-value writes. `EventRecord` covers dependency, hold, bubble, flush, redirect, self-overwrite and intervention. Store facts such as token IDs, addresses, resource and cause. Format readable messages in the UI from the message catalogues. The core returns codes and values, never display text, including for assembler diagnostics and faults.
 - `Fault` includes cycle attempted, stage, responsible instruction address, failing address or raw word, and reason. Faults return no partial next state. No alerts, exceptions or browser callbacks inside valid machine transitions.
 - Treat typed arrays as immutable once published. Readonly TypeScript properties alone do not prevent mutations to their contents. Allocate a new 32-entry register array at commit if it changes. Keep page buffers behind memory accessors.
 
@@ -282,7 +285,7 @@ Use IndexedDB database `sim-ivy-reloaded`, version 1, object store `workspace`, 
 | Program | Display name, optional built-in ID, current draft, last assembled text, newline preference, seed and optional example stop address |
 | Reset | Initial registers, PC, seed overrides and allocated baseline pages |
 | Current | Cycle, mode, GPRs, flags, auxiliary registers, pages, all four latches, held signals, token counter, control state, last observation and stop state |
-| Preferences | Radix, source/listing choice, inspector tab, selected component, speed and control visibility |
+| Preferences | Language, radix, source/listing choice, inspector tab, selected component, speed and control visibility |
 
 Debounce draft saves and flush on successful assembly, pause, completed intervention and reset. Serialize saves through one queue. In a read-write transaction compare the stored revision with the last acknowledged revision and stop on conflicts. Set the saved indicator only on transaction completion. A page may close before a final write completes. Retain the last committed boundary.
 

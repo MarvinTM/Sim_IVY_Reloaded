@@ -22,6 +22,7 @@ The mockup plays 24 bounded recordings of Sim_IVY 1.2. It includes the five orig
 | [Functional specification](functional-specification.md) | Scope, user journeys, controls, interaction states, error handling and acceptance checks |
 | [Technical specification](technical-specification.md) | Project structure, engine interfaces, timing, memory, history, rendering, storage, tests and build order |
 | [IVY-1 reference](ivy-1-reference.md) | Encoding tables, instruction effects, measured timing, sample inputs, differences between the report and JAR, trace format |
+| [Datapath catalogue](datapath-catalog.json) | The original's 48 registers and 116 signals: names, widths, stages, coordinates and Spanish register descriptions |
 | [Instruction test vectors](isa-vectors.csv) | 89 assembly examples, their exact 32-bit words, disassembly and decoder dependency metadata |
 
 ## What to build first
