@@ -1,8 +1,9 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import {
   assemble, initial, intervene, tick,
-  type Diagnostic, type Edit, type Fault, type LatchId, type Machine, type Mode, type ProgramImage, type Seed, type SignalId, type Stage,
+  type Diagnostic, type Edit, type Fault, type Machine, type Mode, type ProgramImage, type Seed, type Stage,
 } from '../core'
+import type { ElementId } from './elements'
 import { EXAMPLES, exampleById, type ExampleId } from './examples'
 import { decodeProgram, type Encoding } from './files'
 import { append, atEnd, current, firstCycle, lastCycle, replace, seek, start, type Boundary, type History } from './history'
@@ -23,6 +24,7 @@ export type Notice =
   | { readonly kind: 'legacy-encoding'; readonly file: string }
   | { readonly kind: 'finished' }
   | { readonly kind: 'restore-failed' }
+  | { readonly kind: 'read-failed' }
   | { readonly kind: 'seed-conflict'; readonly address: number }
 
 export interface Session {
@@ -41,7 +43,7 @@ export interface Session {
   readonly speed: Speed
   readonly stage: Stage
   /** Selected register field or signal in the diagram and the internal list. */
-  readonly element: SignalId | LatchId | null
+  readonly element: ElementId | null
   /** Listing row chosen by the user. Null follows the selected stage. */
   readonly address: number | null
   readonly radix: Radix
