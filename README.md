@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open the address it prints. `npm run build` writes a static site to `dist/`, which any web server can host.
+Open the address it prints. `npm run build` writes the whole application to one file, `dist/index.html`. Open it directly or put it on any web server.
 
 ## Check it
 
