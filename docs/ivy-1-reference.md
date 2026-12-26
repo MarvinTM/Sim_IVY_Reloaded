@@ -2,11 +2,11 @@
 
 [Project index](README.md) · [Technical specification](technical-specification.md) · [Machine-readable instruction vectors](isa-vectors.csv)
 
-[Evidence and decisions](#1-evidence-and-decisions) · [Machine model](#2-machine-model) · [Encoding catalog](#3-encoding-catalog) · [Arithmetic and status](#4-arithmetic-and-status) · [Timing examples](#5-timing-examples) · [Reference runs](#6-reference-runs) · [Compatibility checks still needed](#7-compatibility-checks-still-needed)
+[Evidence and decisions](#1-evidence-and-decisions) · [Machine model](#2-machine-model) · [Encoding catalog](#3-encoding-catalog) · [Arithmetic and status](#4-arithmetic-and-status) · [Timing examples](#5-timing-examples) · [Reference runs](#6-reference-runs) · [Compatibility checks still needed](#7-compatibility-checks-still-needed) · [Corrected defects](#8-corrected-defects)
 
 ## 1. Evidence and decisions
 
-The original [report](../original/Memoria%20del%20Proyecto.pdf) explains the architecture. The shipped [Sim_IVY 1.2 JAR](../original/Sim_IVY%201.2.jar) supplies the compatibility baseline. The [examples](../original/Ejemplos/) supply actual source text. There are compiled classes in the JAR. No Java source tree was found.
+The original [report](../original/Memoria%20del%20Proyecto.pdf) explains the architecture. The shipped [Sim_IVY 1.2 JAR](../original/Sim_IVY%201.2.jar) supplies the compatibility baseline. The [examples](../original/Ejemplos/) supply actual source text. The original source tree is lost, but the JAR keeps its debug information and decompiles cleanly. The result is in [recovered/](../recovered/mypackage/). Use it to answer questions about 1.2 behavior.
 
 Report references below use the printed page number. Add seven to reach the PDF viewer page.
 
@@ -18,7 +18,7 @@ Report references below use the printed page number. Add seven to reach the PDF 
 | 101–125 | Detailed datapath, latches, multiplexers and control logic |
 | 126–145, 150 | Old interface, file handling, stepping and the author’s requested improvements |
 
-**Compatibility rule.** Preserve measured results, control timing and intentional failures in unchecked mode. Use the report for the intended design where evidence is incomplete. When a new discrepancy appears, reduce it to a short program, record the observed behavior and decide explicitly before changing a fixture. The suggestions for better diagnostics, blank lines, Unicode and bounded history belong to the browser interface.
+**Compatibility rule.** Preserve measured results, control timing and the intentional lack of protection in unchecked mode. Defects in 1.2 were never intended and are fixed. Each one is listed under [Corrected defects](#8-corrected-defects), which is the complete set of allowed differences. When a new discrepancy appears, reduce it to a short program, record the observed behavior and either match it or add it to that list. The suggestions for better diagnostics, blank lines, Unicode and bounded history belong to the browser interface.
 
 ## 2. Machine model
 
@@ -91,7 +91,7 @@ All other unassigned opcodes or extensions produce an explicit invalid-instructi
 
 ## 4. Arithmetic and status
 
-Use the active width, independent of any preserved upper destination bits. For add, C indicates unsigned carry. For subtraction, C indicates borrow. V checks signed overflow. Constants are interpreted at the operation’s width. Ordinary bitwise, shift and move operations clear C and V and derive Z and N from the selected result. Store and stack operations can also affect status. Status-specific operations directly load or store the nibble. Branches preserve the condition flags.
+Use the active width, independent of any preserved upper destination bits. For add, C indicates unsigned carry. For subtraction, C indicates borrow. V checks signed overflow. Constants are interpreted at the operation’s width. Ordinary bitwise, shift and move operations clear C and V and derive Z and N from the selected result. Loads, stores, PUSH, POP, MOVE, MOVEI, MOVEHI and MOVELO do the same with the value transferred, at the operation's width. Status-specific operations directly load or store the nibble. Branches preserve the condition flags.
 
 **Multiply.** Compute a double-width product. A byte multiply writes the low 16 bits of the destination. A halfword multiply replaces all 32 bits. A word multiply puts the low word in the destination and RLO and the high word in RHI. The JAR also updates RLO for narrow products. Clear C and V. Verify negative and zero using the product width. A test with a nonzero high product must distinguish its sign from the low half’s sign.
 
@@ -150,15 +150,15 @@ At cycle 21 the five addresses from IF through WB are 28, 24, 20, 16, 12. PC is 
 
 ### Overwriting instructions in flight
 
-Run `STORE.w R0,X`, `MOVEI #1,R1`, `MOVEI #2,R2`, `JUMP #-1` from address zero in protected pipeline mode. Replace X with the decimal number shown below. R0 starts at zero. The store writes a NOP in MEM on cycle 4. In all three cases PC = 16 after cycle 4.
+Run `STORE.w R0,X`, `MOVEI #1,R1`, `MOVEI #2,R2`, `JUMP #-1` from address zero in protected pipeline mode. Replace X with the decimal number shown below. R0 starts at zero. The store writes a NOP in MEM on cycle 4. In all three cases PC = 16 after cycle 4. The comparison uses the aligned word address, so a byte or halfword store into an instruction triggers the same recovery.
 
-| X | Cycle 5 observed in 1.2 | Next fetch |
+| X | Required state after cycle 5 | Next fetch |
 |---:|---|---|
 | 4 | Only the store remains in WB. PC = 4 | NOP at 4 |
-| 8 | The first MOVEI reaches MEM. PC = **0** | Store at 0 repeats, including the same restart five cycles later |
+| 8 | The first MOVEI reaches MEM. PC = 8 | NOP at 8 |
 | 12 | The two moves reach MEM and EX. PC = 12 | NOP at 12 |
 
-The middle case conflicts with the restart rule on printed page 46. Preserve the observed restart as an isolated compatibility case in the initial port, including the surprising repeat. Keep the fixture separate so this decision can be revisited without changing other hazard logic.
+Version 1.2 gets the middle case wrong. It never assigns the restart address in that branch, so PC takes the address of the *previous* restart, which is 0 only when there was none. The rule on printed page 46 applies to all three cases: restart at the overwritten instruction.
 
 ## 6. Reference runs
 
@@ -195,7 +195,7 @@ Each entry contains `src`, unique memory windows `mem`, original Spanish `events
 
 The five unchecked recordings end at cycle 72 by choice. Memory above address 83 and the other internal signals are outside this capture. These are display and comparison fixtures, insufficient for restoring an arbitrary live CPU.
 
-The [CSV](isa-vectors.csv) contains 89 individually assembled and disassembled examples. Read `hex32` as an eight-character hexadecimal string. The final six columns are the **decoded Java dependency metadata**, including quirks. For instance, `MOVEI` reports a read of R0, and absolute `STORE.w` reports no GPR read. These fields describe the old hazard detector. A store still needs the actual data operand. Keep execution operands distinct from dependency metadata.
+The [CSV](isa-vectors.csv) contains 89 individually assembled and disassembled examples. Read `hex32` as an eight-character hexadecimal string. The final six columns are the **decoded Java dependency metadata**, including quirks. For instance, `MOVEI` reports a read of R0, and absolute `STORE.w` reports no GPR read. These fields describe the old hazard detector and are kept as measured evidence. The new detector uses the operands each instruction really reads and writes, which differ in the rows listed under [Corrected defects](#8-corrected-defects).
 
 ### Repeating the measurements
 
@@ -212,8 +212,26 @@ The recordings and probes do not establish exhaustive equivalence. Prioritize th
 
 | Question | Test | Proposed behavior pending a measurement |
 |---|---|---|
-| Partial self-modification | Repeat the three word-store cases with byte offsets and halfwords | Compare byte ranges against all four bytes of each younger instruction. Verify restart timing and whether the middle case generalizes. |
-| Flags and branch edge cases | Probe each condition taken and untaken, shift counts at and above width, division by zero at every size | Start from the rules above. Resolve differences with isolated vectors. |
+| Branch edge cases | Probe each condition taken and untaken | Start from the rules above. Resolve differences with isolated vectors. |
 | Noncanonical words | Probe untouched reserved encodings and nonzero ignored fields | Pause with a diagnostic on unsupported encodings. Do not invent extra instructions or interrupts. |
 
 The report documents labels and logic for many more control lines than are present in the recordings. Use chapter 6 and direct signal probes when implementing the detailed zoom level.
+
+## 8. Corrected defects
+
+These are bugs in 1.2, measured against the JAR. The new simulator implements the intended behavior in the right-hand column. Nothing else may differ.
+
+| ID | Version 1.2 | Sim_IVY Reloaded |
+|---|---|---|
+| D1 · Borrow | Subtracting zero sets C, because the two's complement of zero produces no carry | C is set only when a < b, unsigned |
+| D2 · Subtraction overflow | V is inverted when the subtrahend is the most negative value of the width | V follows the signed overflow rule |
+| D3 · Wide product | `MULU.w` and `MULS.w` set Z when only the low 32 bits are zero | Z requires the whole 64-bit product to be zero |
+| D4 · Missed dependency | Absolute `STORE.w Rd,i` reports no register read, so a protected pipeline can store a stale value | It reads Rd and waits like the other stores |
+| D5 · False dependencies | `MOVEI` reports a read of R0, shifts and rotates report a read of R0, and `MOVEIST` reports a write of R0. Each can cause needless stalls | `MOVEI` reads no register, shifts and rotates read only Ra, `MOVEIST` writes only the status flags |
+| D6 · Restart address | Overwriting the instruction in ID restarts at the previous restart address | Restart at the overwritten instruction |
+| D7 · Misaligned access | Loads and stores silently round the address down | Alignment fault, as the report requires |
+| D8 · Unassigned opcodes | Some run as if they were stores. Opcode 48 acts as a halfword store | Invalid instruction fault |
+| D9 · Blank lines | The loader silently ignores everything after the first blank line | Blank lines are skipped |
+| D10 · Short mnemonics | The loader rejects lines under four characters, including `NOP` and `RET` | Accepted |
+
+**Effect on the recordings.** Only two of the 24 change, both unchecked. `max_comun_divisor` executes `SUB.hw` with a zero operand at cycle 5, which changes C (D1). `dir_ip` runs past its final jump into the data word `C0A80129`, opcode 48, so it now stops with a fault (D8). Compare that recording only up to the fault. The other 22 must match exactly.
