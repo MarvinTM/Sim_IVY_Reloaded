@@ -2,7 +2,9 @@
 
 A simulator of the IVY-1 processor that runs in the browser. It reimplements Sim_IVY 1.2, the Java application Antonio Moreno Pérez wrote in 2005 and 2006. The interface is in Spanish and English.
 
-## Run it
+**[Open the simulator](https://marvintm.github.io/Sim_IVY_Reloaded/)**
+
+## Run it on your computer
 
 You need Node.js 22 or later.
 
@@ -31,3 +33,7 @@ Open the address it prints. `npm run build` writes the whole application to one 
 | `original` | The 2006 program, report and examples, unchanged |
 | `recovered` | Java source decompiled from the JAR, for reference |
 | `probes`, `scripts` | Development tools: comparison with the JAR and generated files |
+
+## License
+
+[MIT](LICENSE)
