@@ -31,7 +31,7 @@ export const es = {
   edit: (name: string) => `Editar ${name}`, was: 'antes', written: 'escrito',
   goTo: 'Ir a la dirección', go: 'Ir', lastWrite: 'Última escritura', exampleData: 'Datos', previousPage: 'Direcciones anteriores', nextPage: 'Direcciones siguientes',
   onlyActive: 'Solo activos', noActive: 'Nada activo en este ciclo.', bits: (n: number) => (n === 1 ? '1 bit' : `${n} bits`), usedNow: 'Usado en este ciclo', unusedNow: 'No se usa en este ciclo',
-  kinds: { latch: 'Registro de etapa', bus: 'Bus de datos', control: 'Señal de control' },
+  kinds: { register: 'Registro', latch: 'Registro de etapa', bus: 'Bus de datos', control: 'Señal de control' },
   signalHelp: 'Si la editas, el valor se mantiene durante el próximo ciclo y después se libera.', latchHelp: 'Si lo editas, la siguiente etapa leerá el nuevo valor.', held: 'Retenida', release: 'Liberar', heldCount: (n: number) => (n === 1 ? '1 señal retenida para el próximo ciclo' : `${n} señales retenidas para el próximo ciclo`),
   history: 'Historial', cyclesRange: (a: number, b: number) => `Ciclos ${a}–${b}`, goToCycle: 'Ir al ciclo', edited: 'editado', hold: 'Espera', cleared: 'Vaciada', empty: 'vacía',
   ready: 'Preparado', readyText: (pc: string) => `La primera lectura será en ${pc}.`, emptyStage: 'No hay ninguna instrucción en esta etapa.',
@@ -40,6 +40,9 @@ export const es = {
   overwrite: 'Código modificado', overwriteText: (a: string) => `Se ha escrito sobre la instrucción de ${a}. El pipeline se reinicia ahí.`,
   waitingBranch: 'La lectura espera a que el salto cambie el PC.',
   actions: { IF: 'instrucción leída', ID: 'descodificación y lectura de operandos', EX: 'operación en la ALU', EXpass: 'la ALU no opera', MEM: 'acceso a memoria', MEMpass: 'sin acceso a memoria', WB: 'escritura de resultados' },
+  pendingWrite: (op: string) => `Escritura pendiente: ${op} puede reemplazar este valor.`,
+  from: 'Origen', to: 'Destino', value: 'Valor', signed: 'con signo', unsigned: 'sin signo', address: 'Dirección', assembled: 'Ensamblada', stage: 'Etapa', clearSelection: 'Quitar la selección', instructionAt: (a: string) => `Instrucción en ${a}`,
+  components: { control: 'Unidad de control', bank: 'Banco de registros', imem: 'Memoria de instrucciones', dmem: 'Memoria de datos', decoder: 'Descodificador', generate: 'Genera estado', select: 'Selector de estado', adder: 'Sumador +4', subtract: 'Restador −4', shift: 'Desplazador × 4', word: 'Campo de la instrucción', constant: 'Constante 4', status: 'RegEstado' } as Record<string, string>,
   events: 'Sucesos',
   faultTitle: 'Ejecución detenida',
   faults: {

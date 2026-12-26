@@ -29,7 +29,7 @@ export const en: typeof es = {
   edit: name => `Edit ${name}`, was: 'was', written: 'written',
   goTo: 'Go to address', go: 'Go', lastWrite: 'Last write', exampleData: 'Data', previousPage: 'Previous addresses', nextPage: 'Next addresses',
   onlyActive: 'Active only', noActive: 'Nothing active in this cycle.', bits: n => (n === 1 ? '1 bit' : `${n} bits`), usedNow: 'Used in this cycle', unusedNow: 'Not used in this cycle',
-  kinds: { latch: 'Pipeline register', bus: 'Data bus', control: 'Control signal' },
+  kinds: { register: 'Register', latch: 'Pipeline register', bus: 'Data bus', control: 'Control signal' },
   signalHelp: 'If you edit it, the value is held for the next cycle and then released.', latchHelp: 'If you edit it, the next stage reads the new value.', held: 'Held', release: 'Release', heldCount: n => (n === 1 ? '1 signal held for the next cycle' : `${n} signals held for the next cycle`),
   history: 'History', cyclesRange: (a, b) => `Cycles ${a}–${b}`, goToCycle: 'Go to cycle', edited: 'edited', hold: 'Stall', cleared: 'Flush', empty: 'empty',
   ready: 'Ready', readyText: pc => `The first fetch reads ${pc}.`, emptyStage: 'No instruction in this stage.',
@@ -38,6 +38,9 @@ export const en: typeof es = {
   overwrite: 'Code changed', overwriteText: a => `The instruction at ${a} was overwritten. The pipeline restarts there.`,
   waitingBranch: 'Fetch waits for the branch to change the PC.',
   actions: { IF: 'instruction fetched', ID: 'decode and read operands', EX: 'ALU operation', EXpass: 'the ALU is not used', MEM: 'memory access', MEMpass: 'no memory access', WB: 'write results' },
+  pendingWrite: op => `Pending write: ${op} may replace this value.`,
+  from: 'From', to: 'To', value: 'Value', signed: 'signed', unsigned: 'unsigned', address: 'Address', assembled: 'Assembled', stage: 'Stage', clearSelection: 'Clear selection', instructionAt: a => `Instruction at ${a}`,
+  components: { control: 'Control unit', bank: 'Register bank', imem: 'Instruction memory', dmem: 'Data memory', decoder: 'Decoder', generate: 'Make status', select: 'Status selector', adder: 'Adder +4', subtract: 'Subtractor −4', shift: 'Shifter × 4', word: 'Instruction field', constant: 'Constant 4', status: 'RegEstado' },
   events: 'Events',
   faultTitle: 'Execution stopped',
   faults: {
