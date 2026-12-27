@@ -87,6 +87,14 @@ export const es = {
     'Esta versión reproduce la arquitectura IVY y el procesador IVY-1 ciclo a ciclo. Se ha comprobado con el programa original y corrige sus errores conocidos.',
     'Todo se ejecuta en tu navegador. Ningún archivo sale de tu equipo.',
   ],
+  credits: [['Diseñador y programador', 'Antonio Moreno Pérez'], ['Director de proyecto', 'Miguel de Achaerandio Alvira']],
+  thanks: 'Agradecimientos',
+  // The words of the original program.
+  thanksText: [
+    'Quiero agradecer muy especialmente a Javier Fermín Palacios Eseverri su inestimable ayuda en el proceso de prueba.',
+    'Igualmente, también quiero agradecer a Javier Armendáriz, Augusto Mauch, y José Miguel Muñoz las pruebas realizadas.',
+    'Este programa está dedicado a toda mi familia, por aguantarme durante los interminables meses de desarrollo.',
+  ],
   shortcuts: 'Atajos', shortcutList: [['Espacio', 'Ejecutar o pausar'], ['← →', 'Ciclo anterior o siguiente'], ['Esc', 'Cancelar o salir de la vista ampliada'], ['Ctrl/Cmd + Intro', 'Ensamblar desde el editor']],
   descriptions: descriptions as Record<string, string>,
 }

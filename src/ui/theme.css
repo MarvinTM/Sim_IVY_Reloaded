@@ -242,7 +242,7 @@ button.value{font:inherit;min-height:22px;padding:1px 4px;border-color:transpare
 dialog h3{margin:14px 0 6px;font-size:13px}
 dialog dl{margin:0;font-size:13px}
 dialog dl div{display:flex;gap:10px}
-dialog dt{min-width:130px;font:12px/1.8 var(--mono)}
+dialog dt{flex:0 0 190px;font:12px/1.8 var(--mono)}
 dialog dd{margin:0}
 .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 [hidden]{display:none!important}

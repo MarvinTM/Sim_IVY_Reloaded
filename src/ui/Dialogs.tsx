@@ -32,6 +32,9 @@ export function About({ onClose }: { onClose: () => void }) {
     <Modal label={t.about} onClose={onClose}>
       <h2>Sim_IVY Reloaded</h2>
       {t.aboutText.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+      <dl>{t.credits.map(([role, name]) => <div key={role}><dt>{role}</dt><dd>{name}</dd></div>)}</dl>
+      <h3>{t.thanks}</h3>
+      {t.thanksText.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
       <h3>{t.shortcuts}</h3>
       <dl>{t.shortcutList.map(([key, action]) => <div key={key}><dt>{key}</dt><dd>{action}</dd></div>)}</dl>
       <div className="actions">

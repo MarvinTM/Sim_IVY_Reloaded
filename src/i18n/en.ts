@@ -85,6 +85,13 @@ export const en: typeof es = {
     'This version reproduces the IVY architecture and the IVY-1 processor cycle by cycle. It was checked against the original program and corrects its known defects.',
     'Everything runs in your browser. No file leaves your computer.',
   ],
+  credits: [['Designer and programmer', 'Antonio Moreno Pérez'], ['Project director', 'Miguel de Achaerandio Alvira']],
+  thanks: 'Acknowledgements',
+  thanksText: [
+    'I am especially grateful to Javier Fermín Palacios Eseverri for invaluable help with testing.',
+    'I would also like to thank Javier Armendáriz, Augusto Mauch and José Miguel Muñoz for the testing they did.',
+    'This program is dedicated to my whole family, for putting up with me during the endless months of development.',
+  ],
   shortcuts: 'Shortcuts', shortcutList: [['Space', 'Run or pause'], ['← →', 'Previous or next cycle'], ['Esc', 'Cancel or leave the expanded view'], ['Ctrl/Cmd + Enter', 'Assemble from the editor']],
   descriptions,
 }

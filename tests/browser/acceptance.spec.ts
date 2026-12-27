@@ -229,3 +229,12 @@ test('nothing overflows on narrow screens', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   }
 })
+test('About keeps the original acknowledgements in both languages', async ({ page }) => {
+  const people = ['Miguel de Achaerandio Alvira', 'Javier Fermín Palacios Eseverri', 'Javier Armendáriz', 'Augusto Mauch', 'José Miguel Muñoz']
+  for (const [language, about, close] of [['EN', 'About', 'Close'], ['ES', 'Acerca de', 'Cerrar']] as const) {
+    await page.getByRole('button', { name: language, exact: true }).click()
+    await page.getByRole('button', { name: about, exact: true }).click()
+    for (const person of people) await expect(page.getByRole('dialog')).toContainText(person)
+    await page.getByRole('button', { name: close, exact: true }).click()
+  }
+})
